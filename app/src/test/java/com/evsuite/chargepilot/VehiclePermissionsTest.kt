@@ -12,6 +12,7 @@ class VehiclePermissionsTest {
             listOf(
                 "android.car.permission.CAR_SPEED",
                 "android.car.permission.CAR_ENERGY",
+                "android.car.permission.CAR_ENGINE_DETAILED",
             ),
             VehiclePermissions.RUNTIME,
         )
@@ -28,7 +29,7 @@ class VehiclePermissionsTest {
     @Test
     fun `a granted permission is not asked for again`() {
         assertArrayEquals(
-            arrayOf(VehiclePermissions.CAR_ENERGY),
+            arrayOf(VehiclePermissions.CAR_ENERGY, VehiclePermissions.CAR_ENGINE_DETAILED),
             VehiclePermissions.missing { it == VehiclePermissions.CAR_SPEED },
         )
     }

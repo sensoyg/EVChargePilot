@@ -6,8 +6,11 @@ import com.evsuite.hardware.telemetry.EnergySnapshot
 import com.evsuite.hardware.telemetry.Provenanced
 import com.evsuite.hardware.telemetry.UnavailableReason
 
-/** A fan setting is useful only when the scale's maximum is known. */
-data class FanReading(val level: Int, val maximum: Int)
+/** A fan setting is either a numeric level within the car's scale or automatic control. */
+sealed interface FanReading {
+    data class Level(val level: Int, val maximum: Int) : FanReading
+    data object Auto : FanReading
+}
 
 /**
  * Read-only thermal and climate state, with each field keeping its own availability.
@@ -36,6 +39,8 @@ data class ClimateReadings(
         ).mapNotNullTo(linkedSetOf()) { it.reason }
 
     companion object {
+        private const val FAN_AUTO_CODE = 15
+
         fun empty(): ClimateReadings = unavailable(UnavailableReason.SIGNAL_ABSENT)
 
         fun of(snapshot: EnergySnapshot): ClimateReadings {
@@ -56,12 +61,16 @@ data class ClimateReadings(
             }
             val fanLevel = climate.fanLevel
             val fanMaximum = climate.fanLevelMax
-            // SWI68 answers 15 against a maximum of 11 (2026-10-22 and 10-29 captures): a code,
-            // not a level, so "15 / 11" is never drawn. Its meaning is not known yet.
-            val fan = if (fanLevel != null && fanMaximum != null && fanLevel <= fanMaximum) {
-                Provenanced.measured(FanReading(fanLevel, fanMaximum))
-            } else {
-                Provenanced.unavailable<FanReading>(absent)
+            // SWI68/DBI68 answers 15 against a maximum of 11 while AUTO climate is active:
+            // the head unit's sentinel for automatic fan control rather than a numeric step.
+            // Other out-of-range codes remain unavailable instead of being drawn as "15 / 11".
+            val fan = when {
+                fanLevel != null && fanMaximum != null && fanLevel in 0..fanMaximum ->
+                    Provenanced.measured<FanReading>(FanReading.Level(fanLevel, fanMaximum))
+                climate.autoOn == true && fanLevel == FAN_AUTO_CODE &&
+                    fanMaximum != null && fanLevel > fanMaximum ->
+                    Provenanced.measured<FanReading>(FanReading.Auto)
+                else -> Provenanced.unavailable(absent)
             }
             return ClimateReadings(
                 outsideTemp = Provenanced.measured(snapshot.outsideTempCelsius, absent),

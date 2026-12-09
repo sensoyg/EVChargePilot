@@ -351,7 +351,10 @@ class ArrivalForecastActivity : PrimaryNavigationActivity() {
         bindState(binding.climateAcValue, R.string.label_climate_ac, readings.acOn)
         bindState(binding.climateAutoValue, R.string.label_climate_auto, readings.autoOn)
         bindWith(binding.climateFanValue, R.string.label_climate_fan, readings.fan) {
-            getString(R.string.climate_fan_value, it.level, it.maximum)
+            when (it) {
+                is FanReading.Level -> getString(R.string.climate_fan_value, it.level, it.maximum)
+                FanReading.Auto -> getString(R.string.climate_fan_auto)
+            }
         }
         bind(
             binding.climateDriverTargetValue,
