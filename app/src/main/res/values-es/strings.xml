@@ -70,6 +70,7 @@
     <string name="state_on">Activado</string>
     <string name="state_off">Desactivado</string>
     <string name="climate_fan_value">%1$d / %2$d</string>
+    <string name="climate_fan_auto">Auto</string>
     <string name="windows_value">%1$d %%</string>
     <string name="climate_state_only">Solo estado del vehículo — no se mide la potencia del climatizador</string>
     <string name="climate_missing_waiting">— = esperando datos del vehículo</string>

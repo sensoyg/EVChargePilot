@@ -3,9 +3,10 @@
 ## Capability boundary
 
 EVChargePilot reads the car and does not write to it, with one stated exception. Its manifest
-declares the car permissions needed to read speed, energy, exterior environment, climate and
-vendor-extension data, plus network and location for route planning (CP-043). It has no
-overlay, no installer, no boot receiver and no vehicle-setting write path.
+declares the car permissions needed to read speed, energy, exterior environment, climate,
+tyre pressures (TPMS via read-only `CAR_ENGINE_DETAILED`) and vendor-extension data, plus
+network and location for route planning (CP-043). It has no overlay, no installer, no boot
+receiver and no vehicle-setting write path.
 
 ### The map companion (CP-094)
 

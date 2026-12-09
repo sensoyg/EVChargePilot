@@ -4,8 +4,17 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.
 
 ## [Unreleased]
 
+## [0.3.1-dbi68] - 2026-12-09
+
 ### Added
 
+- **Regional `DBI68` EH32 firmware support.** Recognizes `DBI68-*` head-unit builds (such as
+  `DBI68-29558-1X00RXX-20250530`) as `SWI68` in `EVHardware`, enabling live pack voltage/current
+  power calculation, trip integration, eco models, and vehicle-service bindings while preserving the
+  raw detected firmware string in diagnostics.
+- **Vendor TPMS tyre pressures (`CAR_ENGINE_DETAILED`).** Declares read-only
+  `android.car.permission.CAR_ENGINE_DETAILED` so `EVHardware.getTirePressureKpa()` can read
+  vendor TPMS wheel pressures (`0x21401553..0x21401556`).
 - **Android Auto lays out beside the companion (MG4Link#69).** With MG4Link 2.2.8-beta2 or
   later, the split companion asks MG4Link to reserve its right quarter (480 px), and Android Auto
   draws in the remaining width instead of under the panel. Withdrawn whenever the panel hides or
@@ -58,6 +67,11 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.
 
 ### Fixed
 
+- **Live odometer via navigation adapter.** `EvHardwareEnergySignalSource` now binds `SaicNav`
+  during initialization so `odometer_km` is populated alongside standard energy telemetry.
+- **AUTO climate fan display.** When climate `AUTO` mode is active and the vehicle reports its
+  automatic sentinel fan code (`15` above maximum `11`), the Details screen renders `Auto` instead
+  of `—` (`signal unavailable right now`), while keeping other out-of-range codes hidden.
 - **Trips filed under the driver again.** A driver set at ignition more than a minute before the
   car moved was dropped (76 s on the 2026-11-24 drive); the window is now 30 min (EVHardware
   `ae058d4`). The home bar shows *Driver: …* while EVTasker names one, and the diagnostic gains a

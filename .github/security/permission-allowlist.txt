@@ -4,6 +4,10 @@ android.car.permission.CAR_ENERGY
 android.car.permission.CAR_EXTERIOR_ENVIRONMENT
 android.car.permission.CONTROL_CAR_CLIMATE
 android.car.permission.CAR_VENDOR_EXTENSION
+# 2026-12-09, DBI68/SWI68 vehicle diagnostic review: vendor TPMS wheel pressure properties
+# (0x21401553..0x21401556) require CAR_ENGINE_DETAILED on API 28. Read-only via
+# EVHardware.getTirePressureKpa; no vehicle writes and no network transmission.
+android.car.permission.CAR_ENGINE_DETAILED
 # Trip recording outlives the dashboard, which on API 26+ requires a foreground service.
 # Install-time permissions, no vehicle access, no network.
 android.permission.FOREGROUND_SERVICE

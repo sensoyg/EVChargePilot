@@ -52,15 +52,39 @@ class ClimateReadingsTest {
             climate = climate(fanLevel = 3, fanLevelMax = null),
         ))
 
-        assertEquals(FanReading(3, 8), complete.fan.value)
+        assertEquals(FanReading.Level(3, 8), complete.fan.value)
         assertEquals(Provenance.UNAVAILABLE, unknownMaximum.fan.provenance)
         assertEquals(UnavailableReason.SIGNAL_ABSENT, unknownMaximum.fan.reason)
     }
 
     @Test fun `a fan code above the maximum is not drawn as a level`() {
-        // SWI68, 2026-10-29: 15 against a maximum of 11.
-        val code = ClimateReadings.of(snapshot().copy(climate = climate(fanLevel = 15, fanLevelMax = 11)))
-        assertEquals(Provenance.UNAVAILABLE, code.fan.provenance)
+        // SWI68, 2026-10-29: 15 against a maximum of 11 without AUTO active, or unknown code 14.
+        val nonAuto = ClimateReadings.of(snapshot().copy(climate = climate(autoOn = false, fanLevel = 15, fanLevelMax = 11)))
+        val nullAuto = ClimateReadings.of(snapshot().copy(climate = climate(autoOn = null, fanLevel = 15, fanLevelMax = 11)))
+        val otherCode = ClimateReadings.of(snapshot().copy(climate = climate(autoOn = true, fanLevel = 14, fanLevelMax = 11)))
+        assertEquals(Provenance.UNAVAILABLE, nonAuto.fan.provenance)
+        assertEquals(Provenance.UNAVAILABLE, nullAuto.fan.provenance)
+        assertEquals(Provenance.UNAVAILABLE, otherCode.fan.provenance)
+    }
+
+    @Test fun `auto mode with fan code 15 renders as automatic rather than unavailable`() {
+        val readings = ClimateReadings.of(snapshot().copy(
+            outsideTempCelsius = 5.5f,
+            climate = climate(
+                powerOn = true,
+                acOn = true,
+                autoOn = true,
+                econOn = false,
+                recirculationOn = false,
+                fanLevel = 15,
+                fanLevelMax = 11,
+                driverTargetCelsius = 24f,
+            ),
+        ))
+
+        assertEquals(FanReading.Auto, readings.fan.value)
+        assertEquals(Provenance.MEASURED, readings.fan.provenance)
+        assertEquals(emptySet<UnavailableReason>(), readings.unavailableReasons)
     }
 
     @Test fun `raw battery temperature stays hidden until exact firmware is validated`() {

@@ -150,7 +150,10 @@ class ProvenanceText(private val context: Context) {
             describe(context.getString(label), value, rendered)
         }
         val fan = renderWith(readings.climate.fan) {
-            context.getString(R.string.climate_fan_value, it.level, it.maximum)
+            when (it) {
+                is FanReading.Level -> context.getString(R.string.climate_fan_value, it.level, it.maximum)
+                FanReading.Auto -> context.getString(R.string.climate_fan_auto)
+            }
         }
         return numeric + states + describe(
             context.getString(R.string.label_climate_fan),

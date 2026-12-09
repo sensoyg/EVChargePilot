@@ -10,14 +10,16 @@
          Two of the permissions below read like write access and are not:
          CONTROL_CAR_CLIMATE is what AAOS requires to *read* HVAC state — the platform
          defines no read-only HVAC permission — and CAR_VENDOR_EXTENSION is what the
-         vendor property space requires to be read at all. The app calls no setter: every
-         vehicle access goes through EVHardware's telemetry reader, which exposes getters
-         only, and VehicleWriteGate has nothing to gate here. -->
+         vendor property space requires to be read at all. CAR_ENGINE_DETAILED is likewise
+         used read-only to read the vendor TPMS wheel-pressure properties (0x21401553..0x21401556).
+         The app calls no setter: every vehicle access goes through EVHardware's telemetry
+         reader, which exposes getters only, and VehicleWriteGate has nothing to gate here. -->
     <uses-permission android:name="android.car.permission.CAR_SPEED" />
     <uses-permission android:name="android.car.permission.CAR_ENERGY" />
     <uses-permission android:name="android.car.permission.CAR_EXTERIOR_ENVIRONMENT" />
     <uses-permission android:name="android.car.permission.CONTROL_CAR_CLIMATE" />
     <uses-permission android:name="android.car.permission.CAR_VENDOR_EXTENSION" />
+    <uses-permission android:name="android.car.permission.CAR_ENGINE_DETAILED" />
 
     <!-- Trip recording keeps sampling while the driver looks at another app, which on API 26+
          means a foreground service. Both permissions are install-time and neither reaches the
